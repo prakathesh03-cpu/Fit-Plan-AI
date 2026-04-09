@@ -6,4 +6,25 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./chatResponse";
+export * from "./checkin";
+export * from "./checkinMood";
+export * from "./createCheckinBody";
+export * from "./createCheckinBodyMood";
+export * from "./createOpenaiConversationBody";
+export * from "./generatePlanBody";
 export * from "./healthStatus";
+export * from "./openaiConversation";
+export * from "./openaiConversationWithMessages";
+export * from "./openaiMessage";
+export * from "./openaiMessageRole";
+export * from "./plan";
+export * from "./sendChatMessageBody";
+export * from "./sendOpenaiMessageBody";
+export * from "./statsSummary";
+export * from "./upsertUserProfileBody";
+export * from "./upsertUserProfileBodyActivityLevel";
+export * from "./upsertUserProfileBodyGoal";
+export * from "./userProfile";
+export * from "./userProfileActivityLevel";
+export * from "./userProfileGoal";

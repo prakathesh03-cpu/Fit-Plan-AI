@@ -2,7 +2,7 @@
 
 ## Overview
 
-pnpm workspace monorepo using TypeScript. Each package manages its own dependencies.
+pnpm workspace monorepo using TypeScript. This project is the **FitCoach AI** — an AI-powered behavior-based fitness and nutrition coaching platform.
 
 ## Stack
 
@@ -15,6 +15,51 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - **Validation**: Zod (`zod/v4`), `drizzle-zod`
 - **API codegen**: Orval (from OpenAPI spec)
 - **Build**: esbuild (CJS bundle)
+- **AI**: OpenAI via Replit AI Integrations proxy (gpt-5.2)
+- **Frontend**: React + Vite, Tailwind CSS, shadcn/ui
+- **Markdown**: react-markdown + remark-gfm
+
+## Project: FitCoach AI
+
+An adaptive AI fitness coach that learns your habits and adjusts workout/meal plans based on your real-life behavior.
+
+### Features
+- User profile onboarding (age, weight, goals, dietary restrictions)
+- AI-generated 7-day workout + meal plans (OpenAI gpt-5.2)
+- Daily check-ins (sleep, mood, workout completion, time available)
+- Adaptive plan regeneration based on check-in data
+- AI chat coach with SSE streaming conversations
+- Consistency score, workout streaks, stats dashboard
+- Plan and check-in history
+
+### Routes (Frontend)
+- `/` — Onboarding/welcome
+- `/setup` — Profile setup form
+- `/dashboard` — Main hub with stats, active plan, check-in status
+- `/plan` — Active plan detail (workout + meal plan in markdown)
+- `/checkin` — Daily check-in form
+- `/coach` — Streaming AI chat coach
+- `/history` — Plan history + check-in log
+
+### API Endpoints
+- `GET/POST /api/users/profile` — User profile
+- `GET/POST /api/plans` — List plans / generate new AI plan
+- `GET /api/plans/active` — Active plan
+- `GET /api/plans/:id` — Specific plan
+- `GET/POST /api/checkins` — List / create check-ins
+- `GET /api/checkins/today` — Today's check-in
+- `GET /api/stats/summary` — Stats & streak
+- `POST /api/chat/message` — Quick AI chat (non-streaming)
+- `GET/POST /api/openai/conversations` — Chat conversations
+- `GET /api/openai/conversations/:id` — Conversation with messages
+- `POST /api/openai/conversations/:id/messages` — SSE streaming AI chat
+
+### Database Tables
+- `user_profiles` — User health profile
+- `plans` — Generated AI plans
+- `checkins` — Daily check-in logs
+- `conversations` — Chat conversation sessions
+- `messages` — Individual chat messages
 
 ## Key Commands
 

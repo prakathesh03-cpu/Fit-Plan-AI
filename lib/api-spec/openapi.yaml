@@ -10,6 +10,16 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: users
+    description: User profile operations
+  - name: plans
+    description: Workout and meal plan operations
+  - name: checkins
+    description: Daily check-in operations
+  - name: chat
+    description: AI coach chat operations
+  - name: openai
+    description: OpenAI integration operations
 paths:
   /healthz:
     get:
@@ -24,6 +34,260 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /users/profile:
+    get:
+      operationId: getUserProfile
+      tags: [users]
+      summary: Get user profile
+      responses:
+        "200":
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+        "404":
+          description: Profile not found
+    post:
+      operationId: createOrUpdateUserProfile
+      tags: [users]
+      summary: Create or update user profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpsertUserProfileBody"
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+
+  /plans:
+    get:
+      operationId: listPlans
+      tags: [plans]
+      summary: List all plans for user
+      responses:
+        "200":
+          description: List of plans
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Plan"
+    post:
+      operationId: generatePlan
+      tags: [plans]
+      summary: Generate a new AI workout and meal plan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GeneratePlanBody"
+      responses:
+        "200":
+          description: Generated plan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Plan"
+
+  /plans/active:
+    get:
+      operationId: getActivePlan
+      tags: [plans]
+      summary: Get the current active plan
+      responses:
+        "200":
+          description: Active plan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Plan"
+        "404":
+          description: No active plan
+
+  /plans/{planId}:
+    get:
+      operationId: getPlan
+      tags: [plans]
+      summary: Get a specific plan
+      parameters:
+        - name: planId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Plan details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Plan"
+
+  /checkins:
+    get:
+      operationId: listCheckins
+      tags: [checkins]
+      summary: List all check-ins
+      responses:
+        "200":
+          description: List of check-ins
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Checkin"
+    post:
+      operationId: createCheckin
+      tags: [checkins]
+      summary: Submit a daily check-in
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCheckinBody"
+      responses:
+        "200":
+          description: Check-in saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Checkin"
+
+  /checkins/today:
+    get:
+      operationId: getTodayCheckin
+      tags: [checkins]
+      summary: Get today's check-in if it exists
+      responses:
+        "200":
+          description: Today's check-in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Checkin"
+        "404":
+          description: No check-in today
+
+  /stats/summary:
+    get:
+      operationId: getStatsSummary
+      tags: [checkins]
+      summary: Get user consistency stats and streak
+      responses:
+        "200":
+          description: Stats summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StatsSummary"
+
+  /chat/message:
+    post:
+      operationId: sendChatMessage
+      tags: [chat]
+      summary: Send a message to the AI coach
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendChatMessageBody"
+      responses:
+        "200":
+          description: AI response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatResponse"
+
+  /openai/conversations:
+    get:
+      operationId: listOpenaiConversations
+      tags: [openai]
+      summary: List conversations
+      responses:
+        "200":
+          description: List of conversations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OpenaiConversation"
+    post:
+      operationId: createOpenaiConversation
+      tags: [openai]
+      summary: Create a new conversation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateOpenaiConversationBody"
+      responses:
+        "200":
+          description: Created conversation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenaiConversation"
+
+  /openai/conversations/{id}:
+    get:
+      operationId: getOpenaiConversation
+      tags: [openai]
+      summary: Get a conversation with messages
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Conversation with messages
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenaiConversationWithMessages"
+
+  /openai/conversations/{id}/messages:
+    post:
+      operationId: sendOpenaiMessage
+      tags: [openai]
+      summary: Send a message to OpenAI (SSE streaming)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendOpenaiMessageBody"
+      responses:
+        "200":
+          description: SSE stream
+          content:
+            text/event-stream:
+              schema:
+                type: string
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +298,306 @@ components:
       required:
         - status
 
+    UserProfile:
+      type: object
+      properties:
+        id:
+          type: integer
+        age:
+          type: integer
+        weightKg:
+          type: number
+        heightCm:
+          type: number
+        gender:
+          type: string
+        goal:
+          type: string
+          enum: [fat_loss, muscle_gain, endurance, general_fitness, maintain]
+        activityLevel:
+          type: string
+          enum: [sedentary, beginner, intermediate, advanced]
+        dietaryRestrictions:
+          type: string
+        budgetPerDay:
+          type: number
+        availableTimeMinutes:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - age
+        - weightKg
+        - heightCm
+        - gender
+        - goal
+        - activityLevel
+        - createdAt
+        - updatedAt
+
+    UpsertUserProfileBody:
+      type: object
+      properties:
+        age:
+          type: integer
+        weightKg:
+          type: number
+        heightCm:
+          type: number
+        gender:
+          type: string
+        goal:
+          type: string
+          enum: [fat_loss, muscle_gain, endurance, general_fitness, maintain]
+        activityLevel:
+          type: string
+          enum: [sedentary, beginner, intermediate, advanced]
+        dietaryRestrictions:
+          type: string
+        budgetPerDay:
+          type: number
+        availableTimeMinutes:
+          type: integer
+      required:
+        - age
+        - weightKg
+        - heightCm
+        - gender
+        - goal
+        - activityLevel
+
+    Plan:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        goal:
+          type: string
+        weekNumber:
+          type: integer
+        isActive:
+          type: boolean
+        workoutPlan:
+          type: string
+        mealPlan:
+          type: string
+        tips:
+          type: string
+        adaptationReason:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - goal
+        - weekNumber
+        - isActive
+        - workoutPlan
+        - mealPlan
+        - tips
+        - createdAt
+
+    GeneratePlanBody:
+      type: object
+      properties:
+        adaptFromCheckinId:
+          type: integer
+          description: If provided, adapt plan based on this check-in data
+      required: []
+
+    Checkin:
+      type: object
+      properties:
+        id:
+          type: integer
+        planId:
+          type: integer
+        date:
+          type: string
+          format: date
+        didWorkout:
+          type: boolean
+        sleepHours:
+          type: number
+        mood:
+          type: string
+          enum: [low, medium, high]
+        timeAvailableMinutes:
+          type: integer
+        notes:
+          type: string
+        consistencyScore:
+          type: number
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - date
+        - didWorkout
+        - sleepHours
+        - mood
+        - timeAvailableMinutes
+        - createdAt
+
+    CreateCheckinBody:
+      type: object
+      properties:
+        planId:
+          type: integer
+        date:
+          type: string
+          format: date
+        didWorkout:
+          type: boolean
+        sleepHours:
+          type: number
+        mood:
+          type: string
+          enum: [low, medium, high]
+        timeAvailableMinutes:
+          type: integer
+        notes:
+          type: string
+      required:
+        - didWorkout
+        - sleepHours
+        - mood
+        - timeAvailableMinutes
+
+    StatsSummary:
+      type: object
+      properties:
+        totalCheckins:
+          type: integer
+        workoutsCompleted:
+          type: integer
+        currentStreak:
+          type: integer
+        longestStreak:
+          type: integer
+        consistencyScore:
+          type: number
+        averageSleepHours:
+          type: number
+        averageMood:
+          type: string
+        totalPlansGenerated:
+          type: integer
+      required:
+        - totalCheckins
+        - workoutsCompleted
+        - currentStreak
+        - longestStreak
+        - consistencyScore
+        - averageSleepHours
+        - averageMood
+        - totalPlansGenerated
+
+    SendChatMessageBody:
+      type: object
+      properties:
+        message:
+          type: string
+        planId:
+          type: integer
+      required:
+        - message
+
+    ChatResponse:
+      type: object
+      properties:
+        reply:
+          type: string
+      required:
+        - reply
+
+    OpenaiConversation:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - createdAt
+        - updatedAt
+
+    CreateOpenaiConversationBody:
+      type: object
+      properties:
+        title:
+          type: string
+      required:
+        - title
+
+    OpenaiConversationWithMessages:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/OpenaiMessage"
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - messages
+        - createdAt
+        - updatedAt
+
+    OpenaiMessage:
+      type: object
+      properties:
+        id:
+          type: string
+        conversationId:
+          type: string
+        role:
+          type: string
+          enum: [user, assistant]
+        content:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - conversationId
+        - role
+        - content
+        - createdAt
+
+    SendOpenaiMessageBody:
+      type: object
+      properties:
+        content:
+          type: string
+      required:
+        - content

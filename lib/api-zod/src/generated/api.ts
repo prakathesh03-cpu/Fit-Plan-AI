@@ -14,3 +14,306 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * @summary Get user profile
+ */
+export const GetUserProfileResponse = zod.object({
+  id: zod.number(),
+  age: zod.number(),
+  weightKg: zod.number(),
+  heightCm: zod.number(),
+  gender: zod.string(),
+  goal: zod.enum([
+    "fat_loss",
+    "muscle_gain",
+    "endurance",
+    "general_fitness",
+    "maintain",
+  ]),
+  activityLevel: zod.enum([
+    "sedentary",
+    "beginner",
+    "intermediate",
+    "advanced",
+  ]),
+  dietaryRestrictions: zod.string().optional(),
+  budgetPerDay: zod.number().optional(),
+  availableTimeMinutes: zod.number().optional(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Create or update user profile
+ */
+export const CreateOrUpdateUserProfileBody = zod.object({
+  age: zod.number(),
+  weightKg: zod.number(),
+  heightCm: zod.number(),
+  gender: zod.string(),
+  goal: zod.enum([
+    "fat_loss",
+    "muscle_gain",
+    "endurance",
+    "general_fitness",
+    "maintain",
+  ]),
+  activityLevel: zod.enum([
+    "sedentary",
+    "beginner",
+    "intermediate",
+    "advanced",
+  ]),
+  dietaryRestrictions: zod.string().optional(),
+  budgetPerDay: zod.number().optional(),
+  availableTimeMinutes: zod.number().optional(),
+});
+
+export const CreateOrUpdateUserProfileResponse = zod.object({
+  id: zod.number(),
+  age: zod.number(),
+  weightKg: zod.number(),
+  heightCm: zod.number(),
+  gender: zod.string(),
+  goal: zod.enum([
+    "fat_loss",
+    "muscle_gain",
+    "endurance",
+    "general_fitness",
+    "maintain",
+  ]),
+  activityLevel: zod.enum([
+    "sedentary",
+    "beginner",
+    "intermediate",
+    "advanced",
+  ]),
+  dietaryRestrictions: zod.string().optional(),
+  budgetPerDay: zod.number().optional(),
+  availableTimeMinutes: zod.number().optional(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+
+/**
+ * @summary List all plans for user
+ */
+export const ListPlansResponseItem = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  goal: zod.string(),
+  weekNumber: zod.number(),
+  isActive: zod.boolean(),
+  workoutPlan: zod.string(),
+  mealPlan: zod.string(),
+  tips: zod.string(),
+  adaptationReason: zod.string().optional(),
+  createdAt: zod.coerce.date(),
+});
+export const ListPlansResponse = zod.array(ListPlansResponseItem);
+
+/**
+ * @summary Generate a new AI workout and meal plan
+ */
+export const GeneratePlanBody = zod.object({
+  adaptFromCheckinId: zod
+    .number()
+    .optional()
+    .describe("If provided, adapt plan based on this check-in data"),
+});
+
+export const GeneratePlanResponse = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  goal: zod.string(),
+  weekNumber: zod.number(),
+  isActive: zod.boolean(),
+  workoutPlan: zod.string(),
+  mealPlan: zod.string(),
+  tips: zod.string(),
+  adaptationReason: zod.string().optional(),
+  createdAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Get the current active plan
+ */
+export const GetActivePlanResponse = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  goal: zod.string(),
+  weekNumber: zod.number(),
+  isActive: zod.boolean(),
+  workoutPlan: zod.string(),
+  mealPlan: zod.string(),
+  tips: zod.string(),
+  adaptationReason: zod.string().optional(),
+  createdAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Get a specific plan
+ */
+export const GetPlanParams = zod.object({
+  planId: zod.coerce.number(),
+});
+
+export const GetPlanResponse = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  goal: zod.string(),
+  weekNumber: zod.number(),
+  isActive: zod.boolean(),
+  workoutPlan: zod.string(),
+  mealPlan: zod.string(),
+  tips: zod.string(),
+  adaptationReason: zod.string().optional(),
+  createdAt: zod.coerce.date(),
+});
+
+/**
+ * @summary List all check-ins
+ */
+export const ListCheckinsResponseItem = zod.object({
+  id: zod.number(),
+  planId: zod.number().optional(),
+  date: zod.coerce.date(),
+  didWorkout: zod.boolean(),
+  sleepHours: zod.number(),
+  mood: zod.enum(["low", "medium", "high"]),
+  timeAvailableMinutes: zod.number(),
+  notes: zod.string().optional(),
+  consistencyScore: zod.number().optional(),
+  createdAt: zod.coerce.date(),
+});
+export const ListCheckinsResponse = zod.array(ListCheckinsResponseItem);
+
+/**
+ * @summary Submit a daily check-in
+ */
+export const CreateCheckinBody = zod.object({
+  planId: zod.number().optional(),
+  date: zod.coerce.date().optional(),
+  didWorkout: zod.boolean(),
+  sleepHours: zod.number(),
+  mood: zod.enum(["low", "medium", "high"]),
+  timeAvailableMinutes: zod.number(),
+  notes: zod.string().optional(),
+});
+
+export const CreateCheckinResponse = zod.object({
+  id: zod.number(),
+  planId: zod.number().optional(),
+  date: zod.coerce.date(),
+  didWorkout: zod.boolean(),
+  sleepHours: zod.number(),
+  mood: zod.enum(["low", "medium", "high"]),
+  timeAvailableMinutes: zod.number(),
+  notes: zod.string().optional(),
+  consistencyScore: zod.number().optional(),
+  createdAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Get today's check-in if it exists
+ */
+export const GetTodayCheckinResponse = zod.object({
+  id: zod.number(),
+  planId: zod.number().optional(),
+  date: zod.coerce.date(),
+  didWorkout: zod.boolean(),
+  sleepHours: zod.number(),
+  mood: zod.enum(["low", "medium", "high"]),
+  timeAvailableMinutes: zod.number(),
+  notes: zod.string().optional(),
+  consistencyScore: zod.number().optional(),
+  createdAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Get user consistency stats and streak
+ */
+export const GetStatsSummaryResponse = zod.object({
+  totalCheckins: zod.number(),
+  workoutsCompleted: zod.number(),
+  currentStreak: zod.number(),
+  longestStreak: zod.number(),
+  consistencyScore: zod.number(),
+  averageSleepHours: zod.number(),
+  averageMood: zod.string(),
+  totalPlansGenerated: zod.number(),
+});
+
+/**
+ * @summary Send a message to the AI coach
+ */
+export const SendChatMessageBody = zod.object({
+  message: zod.string(),
+  planId: zod.number().optional(),
+});
+
+export const SendChatMessageResponse = zod.object({
+  reply: zod.string(),
+});
+
+/**
+ * @summary List conversations
+ */
+export const ListOpenaiConversationsResponseItem = zod.object({
+  id: zod.string(),
+  title: zod.string(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+export const ListOpenaiConversationsResponse = zod.array(
+  ListOpenaiConversationsResponseItem,
+);
+
+/**
+ * @summary Create a new conversation
+ */
+export const CreateOpenaiConversationBody = zod.object({
+  title: zod.string(),
+});
+
+export const CreateOpenaiConversationResponse = zod.object({
+  id: zod.string(),
+  title: zod.string(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Get a conversation with messages
+ */
+export const GetOpenaiConversationParams = zod.object({
+  id: zod.coerce.string(),
+});
+
+export const GetOpenaiConversationResponse = zod.object({
+  id: zod.string(),
+  title: zod.string(),
+  messages: zod.array(
+    zod.object({
+      id: zod.string(),
+      conversationId: zod.string(),
+      role: zod.enum(["user", "assistant"]),
+      content: zod.string(),
+      createdAt: zod.coerce.date(),
+    }),
+  ),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Send a message to OpenAI (SSE streaming)
+ */
+export const SendOpenaiMessageParams = zod.object({
+  id: zod.coerce.string(),
+});
+
+export const SendOpenaiMessageBody = zod.object({
+  content: zod.string(),
+});

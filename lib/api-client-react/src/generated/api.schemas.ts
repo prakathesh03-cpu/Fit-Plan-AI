@@ -8,3 +8,189 @@
 export interface HealthStatus {
   status: string;
 }
+
+export type UserProfileGoal =
+  (typeof UserProfileGoal)[keyof typeof UserProfileGoal];
+
+export const UserProfileGoal = {
+  fat_loss: "fat_loss",
+  muscle_gain: "muscle_gain",
+  endurance: "endurance",
+  general_fitness: "general_fitness",
+  maintain: "maintain",
+} as const;
+
+export type UserProfileActivityLevel =
+  (typeof UserProfileActivityLevel)[keyof typeof UserProfileActivityLevel];
+
+export const UserProfileActivityLevel = {
+  sedentary: "sedentary",
+  beginner: "beginner",
+  intermediate: "intermediate",
+  advanced: "advanced",
+} as const;
+
+export interface UserProfile {
+  id: number;
+  age: number;
+  weightKg: number;
+  heightCm: number;
+  gender: string;
+  goal: UserProfileGoal;
+  activityLevel: UserProfileActivityLevel;
+  dietaryRestrictions?: string;
+  budgetPerDay?: number;
+  availableTimeMinutes?: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type UpsertUserProfileBodyGoal =
+  (typeof UpsertUserProfileBodyGoal)[keyof typeof UpsertUserProfileBodyGoal];
+
+export const UpsertUserProfileBodyGoal = {
+  fat_loss: "fat_loss",
+  muscle_gain: "muscle_gain",
+  endurance: "endurance",
+  general_fitness: "general_fitness",
+  maintain: "maintain",
+} as const;
+
+export type UpsertUserProfileBodyActivityLevel =
+  (typeof UpsertUserProfileBodyActivityLevel)[keyof typeof UpsertUserProfileBodyActivityLevel];
+
+export const UpsertUserProfileBodyActivityLevel = {
+  sedentary: "sedentary",
+  beginner: "beginner",
+  intermediate: "intermediate",
+  advanced: "advanced",
+} as const;
+
+export interface UpsertUserProfileBody {
+  age: number;
+  weightKg: number;
+  heightCm: number;
+  gender: string;
+  goal: UpsertUserProfileBodyGoal;
+  activityLevel: UpsertUserProfileBodyActivityLevel;
+  dietaryRestrictions?: string;
+  budgetPerDay?: number;
+  availableTimeMinutes?: number;
+}
+
+export interface Plan {
+  id: number;
+  title: string;
+  goal: string;
+  weekNumber: number;
+  isActive: boolean;
+  workoutPlan: string;
+  mealPlan: string;
+  tips: string;
+  adaptationReason?: string;
+  createdAt: string;
+}
+
+export interface GeneratePlanBody {
+  /** If provided, adapt plan based on this check-in data */
+  adaptFromCheckinId?: number;
+}
+
+export type CheckinMood = (typeof CheckinMood)[keyof typeof CheckinMood];
+
+export const CheckinMood = {
+  low: "low",
+  medium: "medium",
+  high: "high",
+} as const;
+
+export interface Checkin {
+  id: number;
+  planId?: number;
+  date: string;
+  didWorkout: boolean;
+  sleepHours: number;
+  mood: CheckinMood;
+  timeAvailableMinutes: number;
+  notes?: string;
+  consistencyScore?: number;
+  createdAt: string;
+}
+
+export type CreateCheckinBodyMood =
+  (typeof CreateCheckinBodyMood)[keyof typeof CreateCheckinBodyMood];
+
+export const CreateCheckinBodyMood = {
+  low: "low",
+  medium: "medium",
+  high: "high",
+} as const;
+
+export interface CreateCheckinBody {
+  planId?: number;
+  date?: string;
+  didWorkout: boolean;
+  sleepHours: number;
+  mood: CreateCheckinBodyMood;
+  timeAvailableMinutes: number;
+  notes?: string;
+}
+
+export interface StatsSummary {
+  totalCheckins: number;
+  workoutsCompleted: number;
+  currentStreak: number;
+  longestStreak: number;
+  consistencyScore: number;
+  averageSleepHours: number;
+  averageMood: string;
+  totalPlansGenerated: number;
+}
+
+export interface SendChatMessageBody {
+  message: string;
+  planId?: number;
+}
+
+export interface ChatResponse {
+  reply: string;
+}
+
+export interface OpenaiConversation {
+  id: string;
+  title: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateOpenaiConversationBody {
+  title: string;
+}
+
+export type OpenaiMessageRole =
+  (typeof OpenaiMessageRole)[keyof typeof OpenaiMessageRole];
+
+export const OpenaiMessageRole = {
+  user: "user",
+  assistant: "assistant",
+} as const;
+
+export interface OpenaiMessage {
+  id: string;
+  conversationId: string;
+  role: OpenaiMessageRole;
+  content: string;
+  createdAt: string;
+}
+
+export interface OpenaiConversationWithMessages {
+  id: string;
+  title: string;
+  messages: OpenaiMessage[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SendOpenaiMessageBody {
+  content: string;
+}

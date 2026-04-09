@@ -1,0 +1,203 @@
+Great—let’s get you a **working MVP program** fast so you can demo in the hackathon 🚀
+I’ll give you a **simple full-stack version (Backend + AI)** first. You can connect UI later.
+
+---
+
+# 🧠 Step 1: Backend (Node.js + Express)
+
+### 📦 Install dependencies
+
+```bash
+npm init -y
+npm install express cors dotenv openai
+```
+
+---
+
+### 📁 Create file: `server.js`
+
+```javascript
+import express from "express";
+import cors from "cors";
+import dotenv from "dotenv";
+import OpenAI from "openai";
+
+dotenv.config();
+
+const app = express();
+app.use(cors());
+app.use(express.json());
+
+const client = new OpenAI({
+  apiKey: process.env.OPENAI_API_KEY,
+});
+
+// API endpoint
+app.post("/generate-plan", async (req, res) => {
+  try {
+    const { age, weight, goal, diet, activityLevel } = req.body;
+
+    const prompt = `
+    Create a 7-day workout and meal plan.
+
+    User details:
+    Age: ${age}
+    Weight: ${weight} kg
+    Goal: ${goal}
+    Diet: ${diet}
+    Activity Level: ${activityLevel}
+
+    Give:
+    1. Daily workout plan
+    2. Meal plan with calories
+    3. Tips
+    Keep it simple and structured.
+    `;
+
+    const response = await client.chat.completions.create({
+      model: "gpt-4o-mini",
+      messages: [{ role: "user", content: prompt }],
+    });
+
+    res.json({
+      plan: response.choices[0].message.content,
+    });
+
+  } catch (error) {
+    console.error(error);
+    res.status(500).send("Error generating plan");
+  }
+});
+
+app.listen(5000, () => {
+  console.log("Server running on port 5000");
+});
+```
+
+---
+
+### 📁 Create `.env`
+
+```env
+OPENAI_API_KEY=your_api_key_here
+```
+
+---
+
+# 🧪 Step 2: Run Backend
+
+```bash
+node server.js
+```
+
+👉 Test using Postman or browser:
+
+POST → `http://localhost:5000/generate-plan`
+
+Body:
+
+```json
+{
+  "age": 21,
+  "weight": 70,
+  "goal": "muscle gain",
+  "diet": "vegetarian",
+  "activityLevel": "beginner"
+}
+```
+
+---
+
+# 🖥️ Step 3: Simple Frontend (HTML)
+
+Create `index.html`:
+
+```html
+<!DOCTYPE html>
+<html>
+<head>
+  <title>AI Fitness Planner</title>
+</head>
+<body>
+
+<h2>Fitness Planner</h2>
+
+<input id="age" placeholder="Age"><br><br>
+<input id="weight" placeholder="Weight"><br><br>
+
+<select id="goal">
+  <option>fat loss</option>
+  <option>muscle gain</option>
+</select><br><br>
+
+<select id="diet">
+  <option>vegetarian</option>
+  <option>non-vegetarian</option>
+</select><br><br>
+
+<button onclick="generatePlan()">Generate Plan</button>
+
+<pre id="result"></pre>
+
+<script>
+async function generatePlan() {
+  const data = {
+    age: document.getElementById("age").value,
+    weight: document.getElementById("weight").value,
+    goal: document.getElementById("goal").value,
+    diet: document.getElementById("diet").value,
+    activityLevel: "beginner"
+  };
+
+  const res = await fetch("http://localhost:5000/generate-plan", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data)
+  });
+
+  const result = await res.json();
+  document.getElementById("result").innerText = result.plan;
+}
+</script>
+
+</body>
+</html>
+```
+
+---
+
+# 🎯 What You Have Now
+
+✅ User inputs data
+✅ Backend sends to AI
+✅ AI generates:
+
+* Workout plan 🏋️
+* Meal plan 🍽️
+* Tips 📊
+
+---
+
+# 🚀 Next Upgrade (if time)
+
+Add ONE feature:
+
+* Progress tracking (store in DB)
+* Daily check-in system ⭐
+* Chatbot coach
+
+---
+
+# 🧠 Demo Tip (Very Important)
+
+Say this to judges:
+
+> “This is not a static plan generator. It can be extended into a real-time adaptive AI coach.”
+
+---
+
+If you want next:
+
+* I can give **React version**
+* OR **better AI prompt (pro-level)**
+* OR **deployment steps (so judges can open link)**
